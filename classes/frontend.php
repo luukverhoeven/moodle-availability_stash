@@ -86,6 +86,7 @@ class frontend extends \core_availability\frontend {
                 $name = format_string($item->get_name(), true, ['context' => $manager->get_context()]);
                 return (object) ['id' => $item->get_id(), 'name' => $name];
             }, $items),
+            'cm' => isset($cm->id) ? $cm->id : 0,
         ], ];
     }
 

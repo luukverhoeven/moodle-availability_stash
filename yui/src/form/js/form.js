@@ -45,10 +45,20 @@ var TPLOBJECTS = '' +
     '    </select>' +
     '</label>';
 
+var TPLREMOVE = '' +
+    '<label>' +
+    '    <span class="accesshide">Remove this item</span>' +
+    '    <input type="checkbox" class="form-control" name="remove" />' +
+    '    <input type="hidden" name="cmid" value="{{cmid}}" />' +
+    '</label>';
+
+
 var SELECTORS = {
     CONDITION: 'select[name="condition"]',
     QUANTITY: 'input[name="quantity"]',
-    OBJECT: 'select[name="object"]'
+    OBJECT: 'select[name="object"]',
+    REMOVE: 'input[name="remove"]',
+    CMID: 'input[name="cmid"]',
 };
 
 M.availability_stash = M.availability_stash || {};
@@ -58,16 +68,18 @@ M.availability_stash.form = Y.merge(M.core_availability.plugin, {
     _conditions: null,
     _node: null,
     _objects: null,
+    _cmid: 0,
 
     initInner: function(params) {
         this._conditions = params.conditions;
         this._objects = params.objects;
+        this._cmid = params.cm;
     },
 
     _getDefaultNode: function() {
         var node,
             stra = {},
-            objectsNode,
+            template,
             tpl;
 
         if (!this._node) {
@@ -81,6 +93,9 @@ M.availability_stash.form = Y.merge(M.core_availability.plugin, {
 
             tpl = template = Y.Handlebars.compile(TPLOBJECTS);
             stra.objects = tpl({objects: this._objects});
+
+            tpl = template = Y.Handlebars.compile(TPLREMOVE);
+            stra.remove = tpl({cmid: this._cmid});
 
             node.setHTML(M.util.get_string('theirstashcontains', 'availability_stash', stra));
             this._node = node;
@@ -117,6 +132,9 @@ M.availability_stash.form = Y.merge(M.core_availability.plugin, {
             // TODO What happens when the object was deleted?
             nodes.object.set('value', json.objectid);
         }
+        if (typeof json.removal !== 'undefined') {
+            nodes.object.set('checked', json.removal);
+        }
 
         return node;
     },
@@ -125,7 +143,9 @@ M.availability_stash.form = Y.merge(M.core_availability.plugin, {
         return {
             condition: parent.one(SELECTORS.CONDITION),
             quantity: parent.one(SELECTORS.QUANTITY),
-            object: parent.one(SELECTORS.OBJECT)
+            object: parent.one(SELECTORS.OBJECT),
+            remove: parent.one(SELECTORS.REMOVE),
+            cmid: parent.one(SELECTORS.CMID)
         };
     },
 
@@ -135,9 +155,11 @@ M.availability_stash.form = Y.merge(M.core_availability.plugin, {
         value.condition = nodes.condition.get('value');
         value.quantity = nodes.quantity.get('value');
         value.objectid = nodes.object.get('value');
+        value.remove = nodes.remove.get('checked');
+        value.cmid = nodes.cmid.get('value');
     },
 
-    fillErrors: function(errors, node) {
+    fillErrors: function() {
         // Errors can only happen when the form is hacked, which we do not need to handle here.
     }
 });

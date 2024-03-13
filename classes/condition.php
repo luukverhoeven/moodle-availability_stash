@@ -54,6 +54,10 @@ class condition extends \core_availability\condition {
     /** @var int|null The object ID. */
     protected $objectid = null;
 
+    protected $removal = false;
+
+    protected $cmid = 0;
+
     /**
      * Constructor.
      *
@@ -68,6 +72,12 @@ class condition extends \core_availability\condition {
         }
         if (isset($structure->objectid)) {
             $this->objectid = (int) $structure->objectid;
+        }
+        if (isset($structure->remove)) {
+            $this->removal = $structure->remove;
+        }
+        if (isset($structure->cmid)) {
+            $this->cmid = $structure->cmid;
         }
     }
 
@@ -93,6 +103,10 @@ class condition extends \core_availability\condition {
         $manager = manager::get($info->get_course()->id);
         if (!$manager->is_enabled()) {
             return $available;
+        }
+
+        if ($this->removal) {
+            // print_object('Remove that item');
         }
 
         try {
